@@ -1,12 +1,13 @@
 # 03. Spesifikasi REST API – PustakaPinjam
 
-> **Versi Dokumen:** 1.0\
-> **Proyek:** PustakaPinjam – Sistem Peminjaman Buku Perpustakaan Berbasis Web (PPPTIK Kelompok 10 | IF702 – UNSIA)\
-> **Arsitektur:** Monolith Modular (Node.js `26.x`, Express.js, MySQL 8 / TiDB Cloud Starter, Vercel Serverless)\
+> **Versi Dokumen:** 1.1 (diselaraskan dengan Milestones, Issues & `TC-01`–`TC-13` terkini)\
+> **Repositori:** `ahdrifai1234/if702-k10-pustakapinjam`\
+> **Arsitektur:** Monolith Modular (Node.js `26.x`, Express.js, MySQL 8 / TiDB Cloud Starter port `4000`, Vercel Serverless)\
 > **Base URL Lokal:** `http://localhost:3000/api`\
 > **Base URL Produksi:** `https://<nama-project>.vercel.app/api`\
 > **Format Payload:** `application/json; charset=utf-8` (kecuali ekspor file PDF/CSV)\
-> **Zona Waktu Bisnis:** `Asia/Jakarta` (WIB / `UTC+7`) untuk perhitungan tanggal jatuh tempo & keterlambatan
+> **Zona Waktu Bisnis:** `Asia/Jakarta` (WIB / `UTC+7`) untuk perhitungan tanggal jatuh tempo & keterlambatan\
+> **Acuan Terkait:** `docs/01-analisis-kebutuhan.md`, `docs/02-arsitektur-erd.md`, `docs/04-pengujian.md`
 
 ---
 
@@ -93,48 +94,48 @@ Urutan pembacaan token di server: cek cookie `token` terlebih dahulu, lalu fallb
 
 ---
 
-## 2. Ringkasan Semua Endpoint
+## 2. Ringkasan Semua Endpoint (Dipetakan ke Issue GitHub)
 
-| Modul          | Method   | Endpoint                 | Akses (RBAC)                  | Status Sukses       |
-| -------------- | -------- | ------------------------ | ----------------------------- | ------------------- |
-| **Health**     | `GET`    | `/health`                | Publik                        | `200`               |
-| **Auth**       | `POST`   | `/auth/register`         | Publik                        | `201`               |
-| **Auth**       | `POST`   | `/auth/login`            | Publik (Rate-limited)         | `200`               |
-| **Auth**       | `POST`   | `/auth/logout`           | Login                         | `200`               |
-| **Auth**       | `GET`    | `/auth/me`               | Login                         | `200`               |
-| **Categories** | `GET`    | `/categories`            | Publik                        | `200`               |
-| **Categories** | `POST`   | `/categories`            | `petugas`, `admin`            | `201`               |
-| **Categories** | `PUT`    | `/categories/:id`        | `petugas`, `admin`            | `200`               |
-| **Categories** | `DELETE` | `/categories/:id`        | `petugas`, `admin`            | `200`               |
-| **Books**      | `GET`    | `/books`                 | Publik                        | `200`               |
-| **Books**      | `GET`    | `/books/:id`             | Publik                        | `200`               |
-| **Books**      | `POST`   | `/books`                 | `petugas`, `admin`            | `201`               |
-| **Books**      | `PUT`    | `/books/:id`             | `petugas`, `admin`            | `200`               |
-| **Books**      | `DELETE` | `/books/:id`             | `petugas`, `admin`            | `200`               |
-| **Loans**      | `POST`   | `/loans`                 | `peminjam`                    | `201`               |
-| **Loans**      | `GET`    | `/loans/my`              | `peminjam`                    | `200`               |
-| **Loans**      | `GET`    | `/loans`                 | `petugas`, `admin`            | `200`               |
-| **Loans**      | `GET`    | `/loans/:id`             | Pemilik / `petugas` / `admin` | `200`               |
-| **Loans**      | `PATCH`  | `/loans/:id/approve`     | `petugas`, `admin`            | `200`               |
-| **Loans**      | `PATCH`  | `/loans/:id/reject`      | `petugas`, `admin`            | `200`               |
-| **Loans**      | `PATCH`  | `/loans/:id/return`      | `petugas`, `admin`            | `200`               |
-| **Fines**      | `GET`    | `/fines/my`              | `peminjam`                    | `200`               |
-| **Fines**      | `GET`    | `/fines`                 | `petugas`, `admin`            | `200`               |
-| **Fines**      | `PATCH`  | `/fines/:id/pay`         | `petugas`, `admin`            | `200`               |
-| **Reports**    | `GET`    | `/reports/summary`       | `petugas`, `admin`            | `200`               |
-| **Reports**    | `GET`    | `/reports/popular-books` | `petugas`, `admin`            | `200`               |
-| **Reports**    | `GET`    | `/reports/overdue`       | `petugas`, `admin`            | `200`               |
-| **Reports**    | `GET`    | `/reports/export`        | `admin`                       | `200` (file stream) |
-| **Settings**   | `GET`    | `/settings`              | `admin`                       | `200`               |
-| **Settings**   | `PUT`    | `/settings`              | `admin`                       | `200`               |
-| **Users**      | `GET`    | `/users`                 | `admin`                       | `200`               |
-| **Users**      | `PATCH`  | `/users/:id/status`      | `admin`                       | `200`               |
+| Modul          | Method   | Endpoint                 | Akses (RBAC)                  | Issue             | Test Case                 |
+| -------------- | -------- | ------------------------ | ----------------------------- | ----------------- | ------------------------- |
+| **Health**     | `GET`    | `/health`                | Publik                        | Issue 1 / Issue 5 | `TC-13`                   |
+| **Auth**       | `POST`   | `/auth/register`         | Publik                        | Issue 1           | `TC-01`                   |
+| **Auth**       | `POST`   | `/auth/login`            | Publik (Rate-limited)         | Issue 1           | `TC-02`                   |
+| **Auth**       | `POST`   | `/auth/logout`           | Login                         | Issue 1           | —                         |
+| **Auth**       | `GET`    | `/auth/me`               | Login                         | Issue 1           | —                         |
+| **Categories** | `GET`    | `/categories`            | Publik                        | Issue 1           | —                         |
+| **Categories** | `POST`   | `/categories`            | `petugas`, `admin`            | Issue 1           | —                         |
+| **Categories** | `PUT`    | `/categories/:id`        | `petugas`, `admin`            | Issue 1           | —                         |
+| **Categories** | `DELETE` | `/categories/:id`        | `petugas`, `admin`            | Issue 1           | —                         |
+| **Books**      | `GET`    | `/books`                 | Publik                        | Issue 1           | `TC-03`                   |
+| **Books**      | `GET`    | `/books/:id`             | Publik                        | Issue 1           | —                         |
+| **Books**      | `POST`   | `/books`                 | `petugas`, `admin`            | Issue 1           | `TC-08`                   |
+| **Books**      | `PUT`    | `/books/:id`             | `petugas`, `admin`            | Issue 1           | —                         |
+| **Books**      | `DELETE` | `/books/:id`             | `petugas`, `admin`            | Issue 1           | —                         |
+| **Loans**      | `POST`   | `/loans`                 | `peminjam`                    | Issue 2           | `TC-04`, `TC-05`, `TC-10` |
+| **Loans**      | `GET`    | `/loans/my`              | `peminjam`                    | Issue 2           | —                         |
+| **Loans**      | `GET`    | `/loans`                 | `petugas`, `admin`            | Issue 2           | —                         |
+| **Loans**      | `GET`    | `/loans/:id`             | Pemilik / `petugas` / `admin` | Issue 2           | —                         |
+| **Loans**      | `PATCH`  | `/loans/:id/approve`     | `petugas`, `admin`            | Issue 2           | `TC-04`, `TC-08`          |
+| **Loans**      | `PATCH`  | `/loans/:id/reject`      | `petugas`, `admin`            | Issue 2           | —                         |
+| **Loans**      | `PATCH`  | `/loans/:id/return`      | `petugas`, `admin`            | Issue 2           | `TC-06`, `TC-07`, `TC-09` |
+| **Fines**      | `GET`    | `/fines/my`              | `peminjam`                    | Issue 2           | `TC-11`                   |
+| **Fines**      | `GET`    | `/fines`                 | `petugas`, `admin`            | Issue 2           | —                         |
+| **Fines**      | `PATCH`  | `/fines/:id/pay`         | `petugas`, `admin`            | Issue 2           | `TC-11`                   |
+| **Reports**    | `GET`    | `/reports/summary`       | `petugas`, `admin`            | Issue 3           | `TC-08`                   |
+| **Reports**    | `GET`    | `/reports/popular-books` | `petugas`, `admin`            | Issue 3           | —                         |
+| **Reports**    | `GET`    | `/reports/overdue`       | `petugas`, `admin`            | Issue 3           | —                         |
+| **Reports**    | `GET`    | `/reports/export`        | `admin`                       | Issue 3           | `TC-12`                   |
+| **Settings**   | `GET`    | `/settings`              | `admin`                       | Issue 3           | —                         |
+| **Settings**   | `PUT`    | `/settings`              | `admin`                       | Issue 3           | `TC-08`                   |
+| **Users**      | `GET`    | `/users`                 | `admin`                       | Issue 3           | —                         |
+| **Users**      | `PATCH`  | `/users/:id/status`      | `admin`                       | Issue 3           | —                         |
 
 ---
 
 ## 3. Detail Kontrak Endpoint
 
-### A. Health Check
+### A. Health Check (`Issue 1` / `Issue 5`)
 
 #### `GET /api/health`
 
@@ -151,14 +152,14 @@ Mengecek status server Express dan konektivitas ke database (`SELECT 1`).
       "status": "ok",
       "database": "connected",
       "node_version": "v26.13.1",
-      "timestamp": "2026-12-19T05:50:00.000Z"
+      "timestamp": "2026-12-19T11:10:00.000Z"
     }
   }
   ```
 
 ---
 
-### B. Autentikasi (`/auth`) – MVP 1
+### B. Autentikasi (`/auth`) — `Issue 1` (`Core App (MVP 1–4)`)
 
 #### `POST /api/auth/register`
 
@@ -227,26 +228,18 @@ Autentikasi pengguna dengan `email` dan `password`. Menghasilkan cookie `HttpOnl
   }
   ```
 
-- **Error:** `400` (input tidak valid), `401` (email atau password salah), `403` (akun dinonaktifkan), `429` (terlalu banyak percobaan login).
+- **Error:** `400`, `401` (email atau password salah), `403` (akun nonaktif), `429` (rate limit).
 
 #### `POST /api/auth/logout`
 
 Menghapus cookie `token` dari browser.
 
 - **Akses:** Semua role yang sudah login
-- **Response `200 OK`:**
-
-  ```json
-  {
-    "success": true,
-    "message": "Logout berhasil",
-    "data": null
-  }
-  ```
+- **Response `200 OK`:** `{ "success": true, "message": "Logout berhasil", "data": null }`
 
 #### `GET /api/auth/me`
 
-Mengembalikan profil pengguna dari JWT yang aktif.
+Mengembalikan profil pengguna dari JWT yang aktif (tanpa `password_hash`).
 
 - **Akses:** Semua role yang sudah login
 - **Response `200 OK`:**
@@ -266,11 +259,11 @@ Mengembalikan profil pengguna dari JWT yang aktif.
   }
   ```
 
-- **Error:** `401` (token tidak ada/tidak valid/expired).
+- **Error:** `401`.
 
 ---
 
-### C. Kategori Buku (`/categories`) – MVP 1
+### C. Kategori Buku (`/categories`) — `Issue 1` (`Core App (MVP 1–4)`)
 
 #### `GET /api/categories`
 
@@ -297,21 +290,8 @@ Mengembalikan profil pengguna dari JWT yang aktif.
 
 - **Akses:** `petugas`, `admin`
 - **Request Body:** `{ "nama": "Kecerdasan Buatan" }` _(slug dibuat otomatis di server)_
-- **Response `201 Created`:**
-
-  ```json
-  {
-    "success": true,
-    "message": "Kategori berhasil ditambahkan",
-    "data": {
-      "id": 7,
-      "nama": "Kecerdasan Buatan",
-      "slug": "kecerdasan-buatan"
-    }
-  }
-  ```
-
-- **Error:** `400`, `401`, `403`, `409` (slug sudah ada).
+- **Response `201 Created`:** Mengembalikan `{ id, nama, slug }`.
+- **Error:** `400`, `401`, `403`, `409` (slug duplikat).
 
 #### `PUT /api/categories/:id`
 
@@ -324,23 +304,16 @@ Mengembalikan profil pengguna dari JWT yang aktif.
 
 - **Akses:** `petugas`, `admin`
 - **Response `200 OK`:** `{ "success": true, "message": "Kategori berhasil dihapus", "data": null }`
-- **Error:** `404` (tidak ditemukan), `409` (masih digunakan oleh minimal 1 buku).
+- **Error:** `404`, `409` (masih digunakan oleh minimal 1 buku).
 
 ---
 
-### D. Katalog Buku (`/books`) – MVP 1
+### D. Katalog Buku (`/books`) — `Issue 1` (`Core App (MVP 1–4)`)
 
 #### `GET /api/books`
 
-Daftar dan pencarian buku dengan paginasi.
-
 - **Akses:** Publik
-- **Query Parameters:**
-  - `q` (string, opsional): cari di `judul`, `penulis`, `kode_buku`, atau `isbn`
-  - `category_id` (int, opsional): filter ID kategori
-  - `available` (`true` | `false`, opsional): jika `true`, hanya tampilkan `stok_tersedia > 0`
-  - `page` (int, default `1`)
-  - `limit` (int, default `10`, maks `50`)
+- **Query:** `q`, `category_id`, `available` (`true|false`), `page` (default `1`), `limit` (default `10`, maks `50`)
 - **Response `200 OK`:**
 
   ```json
@@ -376,11 +349,9 @@ Daftar dan pencarian buku dengan paginasi.
 
 - **Akses:** Publik
 - **Response `200 OK`:** Detail lengkap buku termasuk `deskripsi`.
-- **Error:** `400` (ID bukan angka positif), `404` (buku tidak ditemukan).
+- **Error:** `400`, `404`.
 
 #### `POST /api/books`
-
-Menambahkan buku baru. Saat dibuat, `stok_tersedia` otomatis di-set sama dengan `stok_total`.
 
 - **Akses:** `petugas`, `admin`
 - **Request Body:**
@@ -400,45 +371,31 @@ Menambahkan buku baru. Saat dibuat, `stok_tersedia` otomatis di-set sama dengan 
   }
   ```
 
-- **Response `201 Created`:** Mengembalikan data buku yang baru disimpan.
-- **Error:** `400` (validasi gagal / `stok_total < 0` / kategori tidak valid), `401`, `403`, `409` (`kode_buku` duplikat).
+- **Response `201 Created`:** Mengembalikan objek buku (`stok_tersedia` otomatis di-set sama dengan `stok_total`).
+- **Error:** `400`, `401`, `403`, `409` (`kode_buku` duplikat).
 
 #### `PUT /api/books/:id`
 
-Mengubah informasi buku. **Aturan integritas stok:** jika `stok_total` diubah, sistem menghitung `sedang_dipinjam = stok_total_lama - stok_tersedia_lama`. Jika `stok_total_baru < sedang_dipinjam`, request ditolak (`409`).
-
 - **Akses:** `petugas`, `admin`
-- **Request Body:** Sama seperti `POST /api/books` (semua field yang diubah).
-- **Response `200 OK`:** Mengembalikan objek buku dengan `stok_tersedia` yang sudah disinkronkan.
-- **Error:** `400`, `401`, `403`, `404`, `409`.
+- **Validasi stok:** jika `stok_total_baru < (stok_total_lama - stok_tersedia_lama)`, ditolak `409`.
+- **Response `200 OK`:** Mengembalikan objek buku dengan `stok_tersedia` yang disinkronkan.
 
 #### `DELETE /api/books/:id`
 
-Menghapus buku dari katalog. Ditolak jika buku masih memiliki transaksi berstatus `pending` atau `dipinjam`.
-
 - **Akses:** `petugas`, `admin`
 - **Response `200 OK`:** `{ "success": true, "message": "Buku berhasil dihapus", "data": null }`
-- **Error:** `401`, `403`, `404`, `409` (masih ada peminjaman aktif).
+- **Error:** `401`, `403`, `404`, `409` (masih ada pinjaman `pending` atau `dipinjam`).
 
 ---
 
-### E. Peminjaman & Pengembalian (`/loans`) – MVP 2
+### E. Peminjaman & Pengembalian (`/loans`) — `Issue 2` (`Core App (MVP 1–4)`)
 
 #### `POST /api/loans`
 
-Peminjam mengajukan peminjaman 1 buku (status awal: `pending`).\
-**Catatan konsistensi:** `stok_tersedia` **belum dikurangi** saat `pending`, namun server tetap menolak pengajuan jika `stok_tersedia <= 0`, user sudah punya pengajuan/pinjaman aktif untuk buku yang sama, atau jumlah buku `dipinjam` sudah mencapai `maks_buku_aktif`.
+Pengajuan peminjaman 1 buku (status awal: `pending`). `stok_tersedia` belum dikurangi, tetapi request ditolak jika stok `0`, duplikat pengajuan aktif buku sama, atau batas `maks_buku_aktif` terlampaui.
 
 - **Akses:** `peminjam`
-- **Request Body:**
-
-  ```json
-  {
-    "book_id": 1,
-    "catatan": "Akan diambil di meja perpustakaan hari ini"
-  }
-  ```
-
+- **Request Body:** `{ "book_id": 1, "catatan": "Akan diambil hari ini" }`
 - **Response `201 Created`:**
 
   ```json
@@ -452,7 +409,7 @@ Peminjam mengajukan peminjaman 1 buku (status awal: `pending`).\
       "book_id": 1,
       "judul_buku": "Pemrograman Web Modern dengan Node.js",
       "status": "pending",
-      "tanggal_aju": "2026-12-19T05:55:00.000Z",
+      "tanggal_aju": "2026-12-19T11:10:00.000Z",
       "tanggal_pinjam": null,
       "tanggal_jatuh_tempo": null,
       "tanggal_kembali": null
@@ -460,44 +417,36 @@ Peminjam mengajukan peminjaman 1 buku (status awal: `pending`).\
   }
   ```
 
-- **Error:**
-  - `404` — Buku tidak ditemukan.
-  - `409` — `"Stok buku sedang habis (tersedia: 0)"` / `"Anda sudah mencapai batas maksimal 3 peminjaman aktif"` / `"Anda masih memiliki pengajuan atau pinjaman aktif untuk buku ini"`.
+- **Error:** `404`, `409` (`"Stok buku sedang habis (tersedia: 0)"`, batas pinjam penuh, atau duplikat pinjam aktif).
 
 #### `GET /api/loans/my`
 
-Riwayat transaksi peminjaman milik pengguna yang sedang login.
-
 - **Akses:** `peminjam`
 - **Query:** `status` (`pending|dipinjam|dikembalikan|ditolak`), `page`, `limit`
-- **Response `200 OK`:** Array riwayat transaksi beserta `kode_buku`, `judul_buku`, status, dan informasi denda (jika ada).
+- **Response `200 OK`:** Riwayat transaksi milik sendiri beserta info buku & denda.
 
 #### `GET /api/loans`
 
-Seluruh transaksi peminjaman untuk dashboard petugas dan admin.
-
 - **Akses:** `petugas`, `admin`
-- **Query:** `status`, `q` (cari kode transaksi, nama/NIM peminjam, atau judul buku), `page`, `limit`
-- **Response `200 OK`:** Array transaksi dengan `meta` paginasi.
+- **Query:** `status`, `q`, `page`, `limit`
+- **Response `200 OK`:** Semua transaksi dengan `meta` paginasi.
 
 #### `GET /api/loans/:id`
 
-Detail satu transaksi peminjaman.
-
 - **Akses:** Pemilik transaksi (`peminjam`), `petugas`, atau `admin` (peminjam lain → `403`).
-- **Response `200 OK`:** Detail lengkap transaksi, info buku, info peminjam, info petugas serah/kembali, dan denda terkait (jika ada).
+- **Response `200 OK`:** Detail lengkap transaksi, buku, peminjam, petugas serah/kembali, dan denda.
 
 #### `PATCH /api/loans/:id/approve`
 
-Petugas memverifikasi serah-terima buku. Dijalankan di dalam **SQL Transaction** (`withTransaction`):
+Dijalankan di dalam **SQL Transaction** (`withTransaction`):
 
-1. Cek status transaksi adalah `pending`.
-2. Cek ulang jumlah buku `dipinjam` peminjam `< maks_buku_aktif`.
-3. Update stok atomik: `UPDATE books SET stok_tersedia = stok_tersedia - 1 WHERE id = ? AND stok_tersedia > 0`. Jika `affectedRows === 0`, rollback → `409`.
-4. Set `status = 'dipinjam'`, `petugas_serah_id = req.user.id`, `tanggal_pinjam = hari ini (WIB)`, `tanggal_jatuh_tempo = hari ini + maks_hari_pinjam`.
+1. Cek status transaksi `pending`.
+2. Cek ulang pinjaman aktif peminjam `< maks_buku_aktif`.
+3. Update atomik: `UPDATE books SET stok_tersedia = stok_tersedia - 1 WHERE id = ? AND stok_tersedia > 0` (`affectedRows === 0` → rollback `409`).
+4. Set `status = 'dipinjam'`, `petugas_serah_id`, `tanggal_pinjam`, dan `tanggal_jatuh_tempo` (`+ maks_hari_pinjam`).
 
 - **Akses:** `petugas`, `admin`
-- **Request Body:** _(kosong atau `{ "catatan": "Buku kondisi baik" }`)_
+- **Request Body:** _(opsional)_ `{ "catatan": "Buku kondisi baik" }`
 - **Response `200 OK`:**
 
   ```json
@@ -515,43 +464,23 @@ Petugas memverifikasi serah-terima buku. Dijalankan di dalam **SQL Transaction**
   }
   ```
 
-- **Error:** `404`, `409` (bukan status `pending`, stok habis saat verifikasi, atau batas pinjam terlampaui).
-
 #### `PATCH /api/loans/:id/reject`
 
-Petugas menolak pengajuan berstatus `pending`.
-
 - **Akses:** `petugas`, `admin`
-- **Request Body:**
-
-  ```json
-  {
-    "catatan": "Buku sedang dalam proses perbaikan jilid"
-  }
-  ```
-
-- **Response `200 OK`:** Status berubah menjadi `ditolak` (stok tidak berubah).
-- **Error:** `400` (alasan penolakan kosong), `404`, `409` (status bukan `pending`).
+- **Request Body:** `{ "catatan": "Buku sedang diperbaiki" }` (wajib)
+- **Response `200 OK`:** Status berubah menjadi `ditolak`.
 
 #### `PATCH /api/loans/:id/return`
 
-Petugas mencatat pengembalian buku. Dijalankan di dalam **SQL Transaction**:
+Dijalankan di dalam **SQL Transaction**:
 
-1. Guard atomik anti _double-return_: `UPDATE loans SET status = 'dikembalikan', tanggal_kembali = ?, petugas_kembali_id = ? WHERE id = ? AND status = 'dipinjam'`. Jika `affectedRows === 0`, rollback → `409`.
+1. Guard atomik anti _double-return_: `UPDATE loans SET status = 'dikembalikan', tanggal_kembali = ?, petugas_kembali_id = ? WHERE id = ? AND status = 'dipinjam'`.
 2. Tambah stok: `UPDATE books SET stok_tersedia = stok_tersedia + 1 WHERE id = ?`.
-3. Hitung `hari_terlambat = MAX(0, selisih_hari(tanggal_kembali, tanggal_jatuh_tempo))` berbasis tanggal kalender WIB.
-4. Jika `hari_terlambat > 0`, ambil `tarif_denda_per_hari` dari `settings`, lalu insert baris baru ke `fines` dengan `total_denda = hari_terlambat * tarif_per_hari`.
+3. Hitung `hari_terlambat = MAX(0, selisih_hari(tanggal_kembali, tanggal_jatuh_tempo))` berbasis WIB.
+4. Jika `hari_terlambat > 0`, insert `fines` dengan `tarif_per_hari` dari `settings`.
 
 - **Akses:** `petugas`, `admin`
-- **Request Body:** _(opsional)_
-
-  ```json
-  {
-    "catatan": "Buku dikembalikan lengkap"
-  }
-  ```
-
-- **Response `200 OK` (Contoh terlambat 3 hari):**
+- **Response `200 OK` (contoh telat 3 hari):**
 
   ```json
   {
@@ -574,50 +503,33 @@ Petugas mencatat pengembalian buku. Dijalankan di dalam **SQL Transaction**:
   }
   ```
 
-  _(Jika tepat waktu, field `"denda"` bernilai `null`.)_
-
-- **Error:** `404`, `409` (status bukan `dipinjam` / sudah pernah dikembalikan).
+  _(Jika tepat waktu, `"denda"` bernilai `null`.)_
 
 ---
 
-### F. Denda (`/fines`) – MVP 3
+### F. Denda (`/fines`) — `Issue 2` (`Core App (MVP 1–4)`)
 
 #### `GET /api/fines/my`
 
-- **Akses:** `peminjam`
-- **Query:** `status` (`belum_lunas|lunas`)
-- **Response `200 OK`:** Daftar denda milik sendiri beserta ringkasan `total_belum_lunas`.
+- **Akses:** `peminjam` | **Query:** `status` (`belum_lunas|lunas`)
+- **Response `200 OK`:** Daftar denda milik sendiri beserta `total_belum_lunas`.
 
 #### `GET /api/fines`
 
-- **Akses:** `petugas`, `admin`
-- **Query:** `status` (`belum_lunas|lunas`), `q`, `page`, `limit`
-- **Response `200 OK`:** Daftar seluruh denda dengan data anggota, transaksi, dan paginasi.
+- **Akses:** `petugas`, `admin` | **Query:** `status`, `q`, `page`, `limit`
+- **Response `200 OK`:** Seluruh denda dengan paginasi.
 
 #### `PATCH /api/fines/:id/pay`
 
-Mencatat pelunasan denda secara **manual** di meja perpustakaan (pembayaran online berada di luar _scope_ MVP).
+Pelunasan manual di meja perpustakaan (di luar _scope_ payment gateway).
 
 - **Akses:** `petugas`, `admin`
-- **Response `200 OK`:**
-
-  ```json
-  {
-    "success": true,
-    "message": "Denda berhasil ditandai lunas",
-    "data": {
-      "id": 4,
-      "status": "lunas",
-      "tanggal_lunas": "2026-12-19T06:05:00.000Z"
-    }
-  }
-  ```
-
-- **Error:** `404`, `409` (denda sudah berstatus `lunas`).
+- **Response `200 OK`:** `{ "id": 4, "status": "lunas", "tanggal_lunas": "2026-12-19T11:15:00.000Z" }`
+- **Error:** `404`, `409` (sudah lunas).
 
 ---
 
-### G. Dasbor Laporan (`/reports`) – MVP 4
+### G. Dasbor Laporan (`/reports`) — `Issue 3` (`Core App (MVP 1–4)`)
 
 #### `GET /api/reports/summary`
 
@@ -643,76 +555,34 @@ Mencatat pelunasan denda secara **manual** di meja perpustakaan (pembayaran onli
 
 #### `GET /api/reports/popular-books`
 
-- **Akses:** `petugas`, `admin`
-- **Query:** `limit` (default `10`, maks `50`)
-- **Response `200 OK`:** Array buku diurutkan berdasarkan `jumlah_dipinjam DESC`.
+- **Akses:** `petugas`, `admin` | **Query:** `limit` (default `10`, maks `50`)
 
 #### `GET /api/reports/overdue`
 
 - **Akses:** `petugas`, `admin`
-- **Response `200 OK`:** Array peminjaman berstatus `dipinjam` dengan `tanggal_jatuh_tempo < hari ini (WIB)`, dilengkapi kolom `estimasi_hari_terlambat` dan `estimasi_denda`.
+- **Response `200 OK`:** Daftar pinjaman `dipinjam` melewati jatuh tempo beserta `estimasi_hari_terlambat` dan `estimasi_denda`.
 
 #### `GET /api/reports/export`
 
-Menghasilkan file laporan **langsung dari memori** (_streaming_) ke HTTP response tanpa menulis ke disk lokal (kompatibel Vercel read-only filesystem).
+Stream file langsung dari memori (kompatibel Vercel read-only filesystem).
 
 - **Akses:** `admin`
-- **Query Parameters:**
-  - `type`: `csv` atau `pdf` (wajib)
-  - `report`: `summary` | `popular` | `overdue` | `loans` (wajib)
-- **Response Headers:**
-  - CSV: `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="laporan-<report>.csv"`
-  - PDF: `Content-Type: application/pdf`, `Content-Disposition: attachment; filename="laporan-<report>.pdf"`
-- **Error:** `400` (parameter `type` atau `report` tidak valid), `401`, `403`.
+- **Query:** `type=csv|pdf`, `report=summary|popular|overdue|loans`
+- **Headers:** `Content-Type: text/csv; charset=utf-8` atau `application/pdf` + `Content-Disposition: attachment`
 
 ---
 
-### H. Pengaturan & Manajemen Pengguna (`/settings`, `/users`) – MVP 4
+### H. Pengaturan & Pengguna (`/settings`, `/users`) — `Issue 3` (`Core App (MVP 1–4)`)
 
-#### `GET /api/settings`
-
-- **Akses:** `admin`
-- **Response `200 OK`:**
-
-  ```json
-  {
-    "success": true,
-    "message": "Pengaturan sistem berhasil diambil",
-    "data": {
-      "tarif_denda_per_hari": 2000,
-      "maks_hari_pinjam": 7,
-      "maks_buku_aktif": 3
-    }
-  }
-  ```
-
-#### `PUT /api/settings`
+#### `GET /api/settings` & `PUT /api/settings`
 
 - **Akses:** `admin`
-- **Request Body:**
+- **Body `PUT`:** `{ "tarif_denda_per_hari": 2500, "maks_hari_pinjam": 10, "maks_buku_aktif": 3 }`
+- **Validasi:** `tarif_denda_per_hari >= 0`, `maks_hari_pinjam` `1..60`, `maks_buku_aktif` `1..10`.
 
-  ```json
-  {
-    "tarif_denda_per_hari": 2500,
-    "maks_hari_pinjam": 10,
-    "maks_buku_aktif": 3
-  }
-  ```
-
-- **Validasi:** Semua nilai wajib bilangan bulat positif (`tarif_denda_per_hari >= 0`, `maks_hari_pinjam` `1..60`, `maks_buku_aktif` `1..10`).
-- **Response `200 OK`:** Mengembalikan objek pengaturan terbaru.
-
-#### `GET /api/users`
+#### `GET /api/users` & `PATCH /api/users/:id/status`
 
 - **Akses:** `admin`
-- **Query:** `role`, `q`, `page`, `limit`
-- **Response `200 OK`:** Daftar pengguna (tanpa pernah menyertakan `password_hash`!).
+- **Catatan:** `password_hash` tidak pernah dikembalikan; admin tidak boleh menonaktifkan akun sendiri (`409`).
 
-#### `PATCH /api/users/:id/status`
-
-Mengaktifkan/menonaktifkan akun atau mengubah `role` pengguna. Admin tidak diperbolehkan menonaktifkan dirinya sendiri.
-
-- **Akses:** `admin`
-- **Request Body:** `{ "status_aktif": 0 }` atau `{ "role": "petugas" }`
-- **Response `200 OK`:** Mengembalikan data pengguna yang diperbarui.
-- **Error:** `400`, `401`, `403`, `404`, `409` (mencoba menonaktifkan akun admin sendiri).
+_Diperbarui:_ `19 Desember 2026`

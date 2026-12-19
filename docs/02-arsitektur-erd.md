@@ -109,72 +109,72 @@ erDiagram
     LOANS ||--o| FINES : "menghasilkan (loan_id)"
 
     USERS {
-        int_unsigned id PK
-        varchar_30 nim_nip UK
-        varchar_100 nama
-        varchar_120 email UK
-        varchar_255 password_hash
+        int id PK
+        varchar nim_nip UK
+        varchar nama
+        varchar email UK
+        varchar password_hash
         enum role "peminjam|petugas|admin"
-        tinyint_1 status_aktif
+        tinyint status_aktif
         timestamp created_at
         timestamp updated_at
     }
 
     CATEGORIES {
-        int_unsigned id PK
-        varchar_60 nama
-        varchar_70 slug UK
+        int id PK
+        varchar nama
+        varchar slug UK
         timestamp created_at
     }
 
     BOOKS {
-        int_unsigned id PK
-        varchar_30 kode_buku UK
-        varchar_20 isbn
-        varchar_180 judul
-        varchar_120 penulis
-        varchar_100 penerbit
-        smallint_unsigned tahun_terbit
-        int_unsigned category_id FK
-        int_unsigned stok_total
-        int_unsigned stok_tersedia
-        varchar_40 lokasi_rak
+        int id PK
+        varchar kode_buku UK
+        varchar isbn
+        varchar judul
+        varchar penulis
+        varchar penerbit
+        smallint tahun_terbit
+        int category_id FK
+        int stok_total
+        int stok_tersedia
+        varchar lokasi_rak
         text deskripsi
         timestamp created_at
         timestamp updated_at
     }
 
     SETTINGS {
-        varchar_50 setting_key PK
-        varchar_100 setting_value
-        varchar_200 keterangan
+        varchar setting_key PK
+        varchar setting_value
+        varchar keterangan
         timestamp updated_at
     }
 
     LOANS {
-        int_unsigned id PK
-        varchar_30 kode_transaksi UK
-        int_unsigned user_id FK
-        int_unsigned book_id FK
-        int_unsigned petugas_serah_id FK
-        int_unsigned petugas_kembali_id FK
+        int id PK
+        varchar kode_transaksi UK
+        int user_id FK
+        int book_id FK
+        int petugas_serah_id FK
+        int petugas_kembali_id FK
         enum status "pending|dipinjam|dikembalikan|ditolak"
         datetime tanggal_aju
         date tanggal_pinjam
         date tanggal_jatuh_tempo
         date tanggal_kembali
-        varchar_255 catatan
+        varchar catatan
         timestamp created_at
         timestamp updated_at
     }
 
     FINES {
-        int_unsigned id PK
-        int_unsigned loan_id UK_FK
-        int_unsigned user_id FK
-        int_unsigned hari_terlambat
-        int_unsigned tarif_per_hari
-        int_unsigned total_denda
+        int id PK
+        int loan_id FK "UNIQUE 1-to-1"
+        int user_id FK
+        int hari_terlambat
+        int tarif_per_hari
+        int total_denda
         enum status "belum_lunas|lunas"
         datetime tanggal_catat
         datetime tanggal_lunas

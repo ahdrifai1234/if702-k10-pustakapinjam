@@ -10,6 +10,8 @@ const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 const authRoutes = require('./modules/auth/auth.routes');
 const categoriesRoutes = require('./modules/books/categories.routes');
 const booksRoutes = require('./modules/books/books.routes');
+const loansRoutes = require('./modules/loans/loans.routes');
+const finesRoutes = require('./modules/fines/fines.routes');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -37,6 +39,8 @@ app.get('/api/health', async (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoriesRoutes);
 app.use('/api/books', booksRoutes);
+app.use('/api/loans', loansRoutes);
+app.use('/api/fines', finesRoutes);
 
 app.use('/api/*', notFoundHandler);
 app.use(errorHandler);

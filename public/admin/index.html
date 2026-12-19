@@ -1,0 +1,229 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel Admin — PustakaPinjam</title>
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand"><span class="brand-badge">P</span><span>PustakaPinjam</span></a>
+      <nav class="nav-links">
+        <a class="btn btn-outline btn-sm" href="/">Katalog</a>
+        <a class="btn btn-outline btn-sm" href="/petugas/">Operasional Petugas</a>
+        <span class="muted" id="user-label"></span>
+        <button class="btn btn-outline btn-sm" onclick="PP.logoutUser()">Keluar</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 style="margin:0 0 16px;">Dasbor Admin</h1>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-reports">Laporan & Ekspor</button>
+      <button class="tab-btn" data-tab="tab-settings">Pengaturan</button>
+      <button class="tab-btn" data-tab="tab-users">Manajemen User</button>
+    </div>
+
+    <section class="tab-panel active" id="tab-reports">
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Ekspor Laporan (In-Memory)</h3>
+        <div class="toolbar">
+          <select id="export-report">
+            <option value="summary">Ringkasan (Summary)</option>
+            <option value="popular">Buku Terpopuler</option>
+            <option value="overdue">Keterlambatan Aktif</option>
+            <option value="loans">Riwayat Peminjaman</option>
+          </select>
+          <a class="btn btn-primary btn-sm" id="btn-export-csv" href="/api/reports/export?type=csv&report=summary">Unduh CSV</a>
+          <a class="btn btn-outline btn-sm" id="btn-export-pdf" href="/api/reports/export?type=pdf&report=summary">Unduh PDF</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Buku Terpopuler</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kode</th><th>Judul</th><th>Kategori</th><th>Dipinjam</th><th>Stok Tersedia</th></tr></thead>
+            <tbody id="popular-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Keterlambatan Aktif</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kode TRX</th><th>Peminjam</th><th>Buku</th><th>Jatuh Tempo</th><th>Telat</th><th>Est. Denda</th></tr></thead>
+            <tbody id="overdue-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel card" id="tab-settings">
+      <h3 style="margin-top:0;">Kebijakan Peminjaman & Denda</h3>
+      <form id="settings-form" style="max-width:420px;">
+        <div class="form-row">
+          <label for="tarif_denda_per_hari">Tarif Denda per Hari (Rp)</label>
+          <input id="tarif_denda_per_hari" type="number" min="0" required />
+        </div>
+        <div class="form-row">
+          <label for="maks_hari_pinjam">Maksimal Hari Pinjam (1–60)</label>
+          <input id="maks_hari_pinjam" type="number" min="1" max="60" required />
+        </div>
+        <div class="form-row">
+          <label for="maks_buku_aktif">Maksimal Buku Aktif per Peminjam (1–10)</label>
+          <input id="maks_buku_aktif" type="number" min="1" max="10" required />
+        </div>
+        <button class="btn btn-primary" type="submit">Simpan Pengaturan</button>
+      </form>
+    </section>
+
+    <section class="tab-panel card" id="tab-users">
+      <div class="toolbar">
+        <input id="user-q" placeholder="Cari nama, email, atau NIM/NIP..." style="flex:1; min-width:200px;" />
+        <select id="user-role">
+          <option value="">Semua Role</option>
+          <option value="peminjam">Peminjam</option>
+          <option value="petugas">Petugas</option>
+          <option value="admin">Admin</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="loadUsers()">Cari</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>NIM/NIP</th><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="users-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/js/api.js"></script>
+  <script>
+    let adminId = null;
+
+    document.getElementById('export-report').addEventListener('change', (e) => {
+      const rep = encodeURIComponent(e.target.value);
+      document.getElementById('btn-export-csv').href = `/api/reports/export?type=csv&report=${rep}`;
+      document.getElementById('btn-export-pdf').href = `/api/reports/export?type=pdf&report=${rep}`;
+    });
+
+    async function loadReports() {
+      const [sumRes, popRes, ovRes] = await Promise.all([
+        PP.apiFetch('/reports/summary'),
+        PP.apiFetch('/reports/popular-books?limit=10'),
+        PP.apiFetch('/reports/overdue'),
+      ]);
+      const s = sumRes.data;
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Judul Buku</div><div class="kpi-value">${s.total_judul_buku}</div></div>
+        <div class="kpi"><div class="kpi-label">Stok Tersedia</div><div class="kpi-value">${s.total_stok_tersedia}/${s.total_eksemplar}</div></div>
+        <div class="kpi"><div class="kpi-label">Pinjam Aktif</div><div class="kpi-value">${s.peminjaman_aktif}</div></div>
+        <div class="kpi"><div class="kpi-label">Terlambat</div><div class="kpi-value">${s.peminjaman_terlambat}</div></div>
+        <div class="kpi"><div class="kpi-label">Denda Belum Lunas</div><div class="kpi-value">${PP.formatRupiah(s.total_denda_belum_lunas)}</div></div>
+        <div class="kpi"><div class="kpi-label">Denda Lunas</div><div class="kpi-value">${PP.formatRupiah(s.total_denda_lunas)}</div></div>
+      `;
+
+      document.getElementById('popular-body').innerHTML = (popRes.data || []).map((b) => `
+        <tr>
+          <td>${PP.esc(b.kode_buku)}</td>
+          <td>${PP.esc(b.judul)}</td>
+          <td>${PP.esc(b.kategori)}</td>
+          <td><strong>${b.total_dipinjam}x</strong></td>
+          <td>${b.stok_tersedia} / ${b.stok_total}</td>
+        </tr>
+      `).join('');
+
+      const ov = ovRes.data || [];
+      document.getElementById('overdue-body').innerHTML = ov.length === 0
+        ? '<tr><td colspan="6" class="empty">Tidak ada keterlambatan aktif.</td></tr>'
+        : ov.map((r) => `
+          <tr>
+            <td><strong>${PP.esc(r.kode_transaksi)}</strong></td>
+            <td>${PP.esc(r.nama_peminjam)}</td>
+            <td>${PP.esc(r.judul_buku)}</td>
+            <td>${PP.formatDate(r.tanggal_jatuh_tempo)}</td>
+            <td>${r.estimasi_hari_terlambat} hari</td>
+            <td>${PP.formatRupiah(r.estimasi_denda)}</td>
+          </tr>
+        `).join('');
+    }
+
+    async function loadSettings() {
+      const res = await PP.apiFetch('/settings');
+      document.getElementById('tarif_denda_per_hari').value = res.data.tarif_denda_per_hari;
+      document.getElementById('maks_hari_pinjam').value = res.data.maks_hari_pinjam;
+      document.getElementById('maks_buku_aktif').value = res.data.maks_buku_aktif;
+    }
+
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await PP.apiFetch('/settings', {
+          method: 'PUT',
+          body: JSON.stringify({
+            tarif_denda_per_hari: Number(document.getElementById('tarif_denda_per_hari').value),
+            maks_hari_pinjam: Number(document.getElementById('maks_hari_pinjam').value),
+            maks_buku_aktif: Number(document.getElementById('maks_buku_aktif').value),
+          }),
+        });
+        PP.showToast('Pengaturan berhasil disimpan', 'ok');
+      } catch (err) { PP.showToast(err.message, 'error'); }
+    });
+
+    async function loadUsers() {
+      const params = new URLSearchParams({ limit: 50 });
+      const q = document.getElementById('user-q').value.trim();
+      const role = document.getElementById('user-role').value;
+      if (q) params.set('q', q);
+      if (role) params.set('role', role);
+
+      const res = await PP.apiFetch(`/users?${params.toString()}`);
+      document.getElementById('users-body').innerHTML = (res.data || []).map((u) => {
+        const aktif = Number(u.status_aktif) === 1;
+        const isSelf = Number(u.id) === Number(adminId);
+        const btn = isSelf
+          ? '<span class="muted">Akun aktif Anda</span>'
+          : `<button class="btn ${aktif ? 'btn-danger' : 'btn-primary'} btn-sm" onclick="toggleUser(${u.id}, ${aktif ? 0 : 1})">${aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>`;
+        return `
+          <tr>
+            <td>${PP.esc(u.nim_nip)}</td>
+            <td>${PP.esc(u.nama)}</td>
+            <td>${PP.esc(u.email)}</td>
+            <td><span class="badge badge-info">${PP.esc(u.role)}</span></td>
+            <td>${aktif ? '<span class="badge badge-ok">Aktif</span>' : '<span class="badge badge-danger">Nonaktif</span>'}</td>
+            <td>${btn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function toggleUser(id, nextStatus) {
+      try {
+        await PP.apiFetch(`/users/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status_aktif: nextStatus }),
+        });
+        PP.showToast('Status pengguna diperbarui', 'ok');
+        loadUsers();
+      } catch (err) { PP.showToast(err.message, 'error'); }
+    }
+
+    (async () => {
+      const user = await PP.requirePageRole(['admin']);
+      if (!user) return;
+      adminId = user.id;
+      document.getElementById('user-label').textContent = `${user.nama} (admin)`;
+      PP.setupTabs();
+      await Promise.all([loadReports(), loadSettings(), loadUsers()]);
+    })();
+  </script>
+</body>
+</html>

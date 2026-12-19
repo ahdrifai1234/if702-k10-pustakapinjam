@@ -1,0 +1,271 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PustakaPinjam — Katalog Buku</title>
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-badge">P</span>
+        <span>PustakaPinjam</span>
+      </a>
+      <nav class="nav-links" id="nav-auth">
+        <button class="btn btn-primary btn-sm" id="btn-open-login">Masuk / Daftar</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Pinjam buku, tanpa antre, tanpa ribet.</h1>
+      <p>Cari ketersediaan katalog secara langsung, ajukan peminjaman online, dan pantau status serta denda dari satu tempat.</p>
+    </section>
+
+    <div class="card">
+      <form class="toolbar" id="filter-form">
+        <input type="text" id="q" placeholder="Cari judul, penulis, atau kode buku..." style="flex:1; min-width:220px;" />
+        <select id="category_id">
+          <option value="">Semua Kategori</option>
+        </select>
+        <select id="available">
+          <option value="">Semua Status Stok</option>
+          <option value="true">Tersedia Saja</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Cari</button>
+      </form>
+
+      <div class="grid-books" id="books-grid">
+        <div class="empty">Memuat katalog buku...</div>
+      </div>
+
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </main>
+
+  <!-- Modal Auth -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal">
+      <div class="tabs" style="margin-bottom:14px;">
+        <button class="tab-btn active" type="button" data-auth-tab="login">Masuk</button>
+        <button class="tab-btn" type="button" data-auth-tab="register">Daftar Anggota</button>
+        <button class="btn btn-outline btn-sm" type="button" id="btn-close-modal" style="margin-left:auto;">Tutup</button>
+      </div>
+
+      <form id="login-form">
+        <div class="form-row">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" required placeholder="nama@pustakapinjam.local" />
+        </div>
+        <div class="form-row">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" required />
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;">Masuk</button>
+      </form>
+
+      <form id="register-form" style="display:none;">
+        <div class="form-row">
+          <label for="reg-nim">NIM / NIP</label>
+          <input id="reg-nim" type="text" required minlength="4" placeholder="24040101xxxx" />
+        </div>
+        <div class="form-row">
+          <label for="reg-nama">Nama Lengkap</label>
+          <input id="reg-nama" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" required />
+        </div>
+        <div class="form-row">
+          <label for="reg-password">Password (minimal 8 karakter)</label>
+          <input id="reg-password" type="password" required minlength="8" />
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;">Buat Akun Peminjam</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script>
+    let currentUser = null;
+    let currentPage = 1;
+
+    const modal = document.getElementById('auth-modal');
+    const loginForm = document.getElementById('login-form');
+    const regForm = document.getElementById('register-form');
+
+    function openModal() { modal.classList.add('open'); }
+    function closeModal() { modal.classList.remove('open'); }
+
+    document.getElementById('btn-open-login')?.addEventListener('click', openModal);
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    document.querySelectorAll('[data-auth-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isLogin = btn.dataset.authTab === 'login';
+        document.querySelectorAll('[data-auth-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        loginForm.style.display = isLogin ? 'block' : 'none';
+        regForm.style.display = isLogin ? 'none' : 'block';
+      });
+    });
+
+    function renderNav() {
+      const nav = document.getElementById('nav-auth');
+      if (!currentUser) {
+        nav.innerHTML = `<button class="btn btn-primary btn-sm" id="btn-open-login">Masuk / Daftar</button>`;
+        document.getElementById('btn-open-login').addEventListener('click', openModal);
+        return;
+      }
+      const home = PP.roleHomeUrl(currentUser.role);
+      const label = currentUser.role === 'admin' ? 'Panel Admin' : currentUser.role === 'petugas' ? 'Panel Petugas' : 'Riwayat Saya';
+      nav.innerHTML = `
+        <span class="muted">${PP.esc(currentUser.nama)} (${PP.esc(currentUser.role)})</span>
+        <a class="btn btn-outline btn-sm" href="${home}">${label}</a>
+        ${currentUser.role === 'admin' ? '<a class="btn btn-outline btn-sm" href="/petugas/">Operasional</a>' : ''}
+        <button class="btn btn-outline btn-sm" id="btn-logout">Keluar</button>
+      `;
+      document.getElementById('btn-logout').addEventListener('click', PP.logoutUser);
+    }
+
+    async function loadCategories() {
+      const res = await PP.apiFetch('/categories');
+      const sel = document.getElementById('category_id');
+      res.data.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${c.nama} (${c.jumlah_buku ?? 0})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function loadBooks(page = 1) {
+      currentPage = page;
+      const q = document.getElementById('q').value.trim();
+      const cat = document.getElementById('category_id').value;
+      const avail = document.getElementById('available').value;
+      const params = new URLSearchParams({ page, limit: 8 });
+      if (q) params.set('q', q);
+      if (cat) params.set('category_id', cat);
+      if (avail) params.set('available', avail);
+
+      const grid = document.getElementById('books-grid');
+      try {
+        const res = await PP.apiFetch(`/books?${params.toString()}`);
+        if (res.data.length === 0) {
+          grid.innerHTML = '<div class="empty">Tidak ada buku yang cocok dengan pencarian.</div>';
+          document.getElementById('pagination').innerHTML = '';
+          return;
+        }
+        grid.innerHTML = res.data.map((b) => {
+          const stok = Number(b.stok_tersedia || 0);
+          const badge = stok > 0
+            ? `<span class="badge badge-ok">Tersedia: ${stok}/${b.stok_total}</span>`
+            : `<span class="badge badge-danger">Stok Habis</span>`;
+          let action = '';
+          if (currentUser && currentUser.role === 'peminjam') {
+            action = `<button class="btn btn-primary btn-sm" ${stok <= 0 ? 'disabled' : ''} onclick="borrowBook(${b.id}, '${PP.esc(b.judul)}')">Ajukan Pinjam</button>`;
+          } else if (!currentUser && stok > 0) {
+            action = `<button class="btn btn-outline btn-sm" onclick="openModal()">Masuk untuk Pinjam</button>`;
+          }
+          return `
+            <article class="book-card">
+              <div>
+                <div class="book-meta">${PP.esc(b.kode_buku)} · ${PP.esc(b.category_nama || '-')} · Rak ${PP.esc(b.lokasi_rak || '-')}</div>
+                <h3 class="book-title">${PP.esc(b.judul)}</h3>
+                <div class="book-meta">${PP.esc(b.penulis)} (${PP.esc(b.tahun_terbit || '-')})</div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                ${badge}
+                ${action}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        const meta = res.meta;
+        document.getElementById('pagination').innerHTML = `
+          <button class="btn btn-outline btn-sm" ${meta.page <= 1 ? 'disabled' : ''} onclick="loadBooks(${meta.page - 1})">Sebelumnya</button>
+          <span class="muted">Halaman ${meta.page} dari ${meta.total_pages} (${meta.total_items} buku)</span>
+          <button class="btn btn-outline btn-sm" ${meta.page >= meta.total_pages ? 'disabled' : ''} onclick="loadBooks(${meta.page + 1})">Berikutnya</button>
+        `;
+      } catch (err) {
+        grid.innerHTML = `<div class="empty">${PP.esc(err.message)}</div>`;
+      }
+    }
+
+    async function borrowBook(bookId, judul) {
+      const catatan = prompt(`Catatan pengajuan untuk "${judul}" (opsional):`, '');
+      if (catatan === null) return;
+      try {
+        const res = await PP.apiFetch('/loans', {
+          method: 'POST',
+          body: JSON.stringify({ book_id: bookId, catatan }),
+        });
+        PP.showToast(res.message || 'Pengajuan berhasil dikirim', 'ok');
+        loadBooks(currentPage);
+      } catch (err) {
+        PP.showToast(err.message, 'error');
+      }
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await PP.apiFetch('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('login-email').value.trim(),
+            password: document.getElementById('login-password').value,
+          }),
+        });
+        currentUser = res.data.user;
+        PP.showToast(`Selamat datang, ${currentUser.nama}!`, 'ok');
+        closeModal();
+        renderNav();
+        loadBooks(currentPage);
+      } catch (err) {
+        PP.showToast(err.message, 'error');
+      }
+    });
+
+    regForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await PP.apiFetch('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            nim_nip: document.getElementById('reg-nim').value.trim(),
+            nama: document.getElementById('reg-nama').value.trim(),
+            email: document.getElementById('reg-email').value.trim(),
+            password: document.getElementById('reg-password').value,
+          }),
+        });
+        PP.showToast('Registrasi berhasil! Silakan masuk.', 'ok');
+        document.querySelector('[data-auth-tab="login"]').click();
+      } catch (err) {
+        PP.showToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('filter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      loadBooks(1);
+    });
+
+    (async () => {
+      currentUser = await PP.getCurrentUser();
+      renderNav();
+      await loadCategories();
+      await loadBooks(1);
+      if (new URLSearchParams(window.location.search).get('login') === '1' && !currentUser) {
+        openModal();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Riwayat Saya — PustakaPinjam</title>
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand"><span class="brand-badge">P</span><span>PustakaPinjam</span></a>
+      <nav class="nav-links">
+        <a class="btn btn-outline btn-sm" href="/">Katalog Buku</a>
+        <span class="muted" id="user-label"></span>
+        <button class="btn btn-outline btn-sm" onclick="PP.logoutUser()">Keluar</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 style="margin:0 0 16px;">Dasbor Peminjam</h1>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Total Transaksi</div><div class="kpi-value" id="kpi-total">0</div></div>
+      <div class="kpi"><div class="kpi-label">Sedang Dipinjam</div><div class="kpi-value" id="kpi-aktif">0</div></div>
+      <div class="kpi"><div class="kpi-label">Denda Belum Lunas</div><div class="kpi-value" id="kpi-denda">Rp0</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-loans">Riwayat Peminjaman</button>
+      <button class="tab-btn" data-tab="tab-fines">Riwayat Denda</button>
+    </div>
+
+    <section class="tab-panel active card" id="tab-loans">
+      <div class="toolbar">
+        <select id="loan-status">
+          <option value="">Semua Status</option>
+          <option value="pending">Pending</option>
+          <option value="dipinjam">Dipinjam</option>
+          <option value="dikembalikan">Dikembalikan</option>
+          <option value="ditolak">Ditolak</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="loadMyLoans()">Muat Ulang</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kode</th><th>Buku</th><th>Status</th><th>Tgl Pinjam</th><th>Jatuh Tempo</th><th>Tgl Kembali</th><th>Catatan</th></tr></thead>
+          <tbody id="loans-body"><tr><td colspan="7" class="empty">Memuat...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tab-panel card" id="tab-fines">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kode TRX</th><th>Buku</th><th>Telat (Hari)</th><th>Total Denda</th><th>Status</th></tr></thead>
+          <tbody id="fines-body"><tr><td colspan="5" class="empty">Memuat...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/js/api.js"></script>
+  <script>
+    async function loadMyLoans() {
+      const status = document.getElementById('loan-status').value;
+      const q = status ? `?status=${encodeURIComponent(status)}&limit=50` : '?limit=50';
+      const res = await PP.apiFetch(`/loans/my${q}`);
+      const rows = res.data || [];
+      document.getElementById('kpi-total').textContent = res.meta?.total_items ?? rows.length;
+      if (!status) {
+        document.getElementById('kpi-aktif').textContent = rows.filter((r) => r.status === 'dipinjam').length;
+      }
+      document.getElementById('loans-body').innerHTML = rows.length === 0
+        ? '<tr><td colspan="7" class="empty">Belum ada riwayat peminjaman.</td></tr>'
+        : rows.map((r) => `
+          <tr>
+            <td><strong>${PP.esc(r.kode_transaksi)}</strong></td>
+            <td>${PP.esc(r.judul_buku)}<br><span class="muted">${PP.esc(r.kode_buku)}</span></td>
+            <td>${PP.statusBadge(r.status)}</td>
+            <td>${PP.formatDate(r.tanggal_pinjam)}</td>
+            <td>${PP.formatDate(r.tanggal_jatuh_tempo)}</td>
+            <td>${PP.formatDate(r.tanggal_kembali)}</td>
+            <td>${PP.esc(r.catatan || '-')}</td>
+          </tr>
+        `).join('');
+    }
+
+    async function loadMyFines() {
+      const res = await PP.apiFetch('/fines/my');
+      const items = res.data?.items || res.data || [];
+      const total = res.data?.total_belum_lunas ?? 0;
+      document.getElementById('kpi-denda').textContent = PP.formatRupiah(total);
+      document.getElementById('fines-body').innerHTML = items.length === 0
+        ? '<tr><td colspan="5" class="empty">Tidak ada denda.</td></tr>'
+        : items.map((f) => `
+          <tr>
+            <td><strong>${PP.esc(f.kode_transaksi)}</strong></td>
+            <td>${PP.esc(f.judul_buku || '-')}</td>
+            <td>${Number(f.hari_terlambat || 0)} hari</td>
+            <td>${PP.formatRupiah(f.total_denda)}</td>
+            <td>${PP.statusBadge(f.status)}</td>
+          </tr>
+        `).join('');
+    }
+
+    document.getElementById('loan-status').addEventListener('change', loadMyLoans);
+
+    (async () => {
+      const user = await PP.requirePageRole(['peminjam']);
+      if (!user) return;
+      document.getElementById('user-label').textContent = `${user.nama} (peminjam)`;
+      PP.setupTabs();
+      await Promise.all([loadMyLoans(), loadMyFines()]);
+    })();
+  </script>
+</body>
+</html>

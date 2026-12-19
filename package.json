@@ -1,0 +1,25 @@
+﻿{
+  "name": "if702-k10-pustakapinjam",
+  "version": "1.0.0",
+  "description": "Sistem Peminjaman Buku Perpustakaan Berbasis Web - Kelompok 10 IF702 UNSIA",
+  "main": "src/server.js",
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed:users": "node database/seed-users.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.12.0",
+    "pdfkit": "^0.16.0"
+  }
+}

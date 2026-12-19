@@ -71,7 +71,8 @@ async function listBooks({ q, category_id, available, page = 1, limit = 10 }) {
   if (String(available).toLowerCase() === 'true') where.push('b.stok_tersedia > 0');
 
   const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
-  const [countRows] = await pool.execute(`SELECT COUNT(*) AS total FROM books b ${whereSql}`, params);
+  const [countRows] = await pool.query(
+    `SELECT COUNT(*) AS total FROM books b ${whereSql}`, params);
   const totalItems = Number(countRows[0].total);
 
   const [rows] = await pool.execute(
@@ -79,8 +80,8 @@ async function listBooks({ q, category_id, available, page = 1, limit = 10 }) {
             b.tahun_terbit, b.category_id, c.nama AS category_nama,
             b.stok_total, b.stok_tersedia, b.lokasi_rak
      FROM books b JOIN categories c ON c.id = b.category_id
-     ${whereSql} ORDER BY b.judul ASC LIMIT ${safeLimit} OFFSET ${offset}`,
-    params
+     ${whereSql} ORDER BY b.judul ASC LIMIT ? OFFSET ?`,
+    [...params, safeLimit, offset]
   );
 
   return {

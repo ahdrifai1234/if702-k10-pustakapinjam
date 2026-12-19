@@ -52,7 +52,7 @@ async function listAllFines({ status, q, page = 1, limit = 10 }) {
   );
   const totalItems = Number(countRows[0].total);
 
-  const [rows] = await pool.execute(
+  const [rows] = await pool.query(
     `SELECT f.id, f.loan_id, l.kode_transaksi, u.nim_nip, u.nama AS nama_peminjam,
             b.kode_buku, b.judul AS judul_buku,
             f.hari_terlambat, f.tarif_per_hari, f.total_denda, f.status, f.tanggal_catat, f.tanggal_lunas

@@ -85,7 +85,7 @@ async function listMyLoans(userId, { status, page = 1, limit = 10 }) {
     `SELECT COUNT(*) AS total FROM loans l ${whereSql}`, params);
   const totalItems = Number(countRows[0].total);
 
-  const [rows] = await pool.execute(
+  const [rows] = await pool.query(
     `SELECT l.id, l.kode_transaksi, l.book_id, b.kode_buku, b.judul AS judul_buku,
             l.status, l.tanggal_aju, l.tanggal_pinjam, l.tanggal_jatuh_tempo, l.tanggal_kembali, l.catatan,
             f.id AS fine_id, f.hari_terlambat, f.total_denda, f.status AS status_denda
@@ -125,7 +125,7 @@ async function listAllLoans({ status, q, page = 1, limit = 10 }) {
   );
   const totalItems = Number(countRows[0].total);
 
-  const [rows] = await pool.execute(
+  const [rows] = await pool.query(
     `SELECT l.id, l.kode_transaksi, l.user_id, u.nim_nip, u.nama AS nama_peminjam,
             l.book_id, b.kode_buku, b.judul AS judul_buku,
             l.status, l.tanggal_aju, l.tanggal_pinjam, l.tanggal_jatuh_tempo, l.tanggal_kembali, l.catatan,

@@ -1,0 +1,85 @@
+@baseUrl = http://localhost:3000
+@demoPassword = Pustaka123!
+
+### 1. Health Check (Publik)
+GET {{baseUrl}}/api/health
+Accept: application/json
+
+### 2. Login Admin (Ambil JWT Otomatis)
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@pustakapinjam.local",
+  "password": "{{demoPassword}}"
+}
+
+###
+@adminToken = {{loginAdmin.response.body.data.token}}
+
+### 3. Login Peminjam (Untuk Uji RBAC 403 & Pinjam)
+# @name loginPeminjam
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ahmad@pustakapinjam.local",
+  "password": "{{demoPassword}}"
+}
+
+###
+@peminjamToken = {{loginPeminjam.response.body.data.token}}
+
+### 4. Cari Buku (Publik - TC-03)
+GET {{baseUrl}}/api/books?q=Node&page=1&limit=10
+Accept: application/json
+
+### 5. Uji RBAC: Peminjam Coba Tambah Buku (Harus 403 - TC-08)
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+Authorization: Bearer {{peminjamToken}}
+
+{
+  "kode_buku": "BK-RBAC-01",
+  "judul": "Harus Ditolak",
+  "penulis": "Tester",
+  "category_id": 1,
+  "stok_total": 1
+}
+
+### 6. Uji Tolak Pinjam Buku Stok 0 BK-019 (Harus 409 - TC-05)
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+Authorization: Bearer {{peminjamToken}}
+
+{
+  "book_id": 19
+}
+
+### 7. Tambah Buku Uji (Admin - 201)
+# @name createBook
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "kode_buku": "BK-TEST-001",
+  "isbn": "978-602-9999-01",
+  "judul": "Uji Integrasi API Buku",
+  "penulis": "Tim QA",
+  "penerbit": "Pustaka Internal",
+  "tahun_terbit": 2026,
+  "category_id": 1,
+  "stok_total": 3,
+  "lokasi_rak": "R9-Z9"
+}
+
+### 8. Ambil Detail Buku yang Baru Dibuat (Chaining ID)
+@createdId = {{createBook.response.body.data.id}}
+GET {{baseUrl}}/api/books/{{createdId}}
+Accept: application/json
+
+### 9. Bersihkan Data Uji (DELETE - 200)
+DELETE {{baseUrl}}/api/books/{{createdId}}
+Authorization: Bearer {{adminToken}}

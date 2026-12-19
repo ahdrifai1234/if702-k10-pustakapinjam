@@ -75,7 +75,7 @@ async function listBooks({ q, category_id, available, page = 1, limit = 10 }) {
     `SELECT COUNT(*) AS total FROM books b ${whereSql}`, params);
   const totalItems = Number(countRows[0].total);
 
-  const [rows] = await pool.execute(
+  const [rows] = await pool.query(
     `SELECT b.id, b.kode_buku, b.isbn, b.judul, b.penulis, b.penerbit,
             b.tahun_terbit, b.category_id, c.nama AS category_nama,
             b.stok_total, b.stok_tersedia, b.lokasi_rak
